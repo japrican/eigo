@@ -409,6 +409,8 @@ body.navon .bnav{display:flex}
 .listen .spk{width:76px;height:76px;font-size:34px}
 .listen span{font-size:15px;color:var(--gray)}
 .q .qm.kanji{font-size:44px;letter-spacing:.06em}
+.fb .why{background:rgba(255,255,255,.75);border-radius:12px;padding:6px 10px;margin:6px 0;line-height:1.55;font-weight:500;text-align:left}
+.fb .whyh{display:block;font-size:12px;font-weight:800;opacity:.7;margin-bottom:1px}
 </style>
 </head>
 <body>
@@ -531,6 +533,80 @@ body.navon .bnav{display:flex}
   </div>
 </div>
 
+<script>
+/* まちがえた理由（小学生）エンジン */
+var XS=window.XS||{};
+function whyOf(B,mine){
+ try{
+ const u=B.u,p=B.p;mine=String(mine);const st=s=>String(s).replace(/<[^>]*>/g,'');
+ if(p.w&&p.w[mine]!=null)return p.w[mine];
+ if(typeof SXG==='function'){const r=SXG(u,p,mine);if(r)return r}
+ const t=XS[u.t];
+ if(t){const qk='@'+st(p.q);if(t[qk]&&t[qk][mine]!=null)return t[qk][mine];if(t[mine]!=null)return t[mine]}
+ const its=u.items||[];
+ if(u.type==='read'){const h=its.find(i=>String(i[1])===mine);if(h)return `「${mine}」は「${h[0]}」の 読み方だよ。`}
+ if(u.type==='write'){const h=its.find(i=>String(i[0])===mine);if(h)return `「${mine}」は「${h[1]}」と 読む 漢字だよ。`;return `「${mine}」は 形や 読みが にている べつの 漢字だよ。`}
+ if(u.type==='en'){let h=its.find(i=>String(i[1])===mine);if(h)return `「${mine}」は 英語で ${h[0]} だよ。`;h=its.find(i=>String(i[0])===mine);if(h)return `${mine} は「${h[1]}」という 意味だよ。`}
+ if(u.type==='qa'||!u.type){const h=its.find(i=>String(i[1])===mine);if(h)return h[3]?h[3]:`「${mine}」は「${st(h[0])}」の こたえだよ。`}
+ }catch(e){}
+ return '';
+}
+function whyBox(B,btn){const mine=(btn.dataset.v!==undefined?btn.dataset.v:String(B.p.o[+btn.dataset.i]));const w=whyOf(B,mine);
+ return w?`<div class="why"><span class="whyh">えらんだ「${fmt(mine)}」</span>${fmt(w)}</div>`:'<br>'}
+
+/* 英語：まちがいの種類を見分ける */
+var XS=window.XS||{};
+Object.assign(XS,{'自分のことを書く':{
+ 'I play can the piano.':'can は 動詞の 前に 置くよ。I can play 〜.',
+ 'I can the piano play.':'英語は「だれが → どうする → 何を」の 順番。play を the piano の 前に。',
+ 'I can playing the piano.':'can の あとは 動詞の もとの 形（play）だよ。',
+ 'I going to the sea.':'行った（過去）は went。going ではないよ。',
+ 'I went the sea.':'「〜へ 行った」は went to 〜。to が ぬけているよ。',
+ 'I goed to the sea.':'go の 過去の 形は went。goed とは 言わないよ。',
+ 'I birthday is May 10th.':'「わたしの」は My。I は「わたしは」。',
+ 'My birthday is may 10th.':'月の 名前は 大文字で はじめるよ。May。',
+ 'My birthday May 10th.':'is が ぬけているよ。My birthday is 〜.',
+ '書かなくてよい':'「わたし」を 表す I は 必ず 書くよ。',
+ '小文字の i で書く':'「わたし」の I は、文の とちゅうでも いつも 大文字だよ。',
+ 'ローマ字で書く':'英語の 文なので ローマ字では 書かないよ。',
+ 'I has a dog.':'I の あとは has ではなく have だよ。',
+ 'I have dog a.':'a は 名前の 前に 置くよ。a dog。',
+ 'I a dog have.':'英語は「だれが → どうする → 何を」の 順番。I have a dog.',
+ 'I want to a teacher.':'「〜に なりたい」は want to be 〜。be が ぬけているよ。',
+ 'I want to be teacher a.':'a は 名前の 前に 置くよ。a teacher。',
+ 'I want be a teacher.':'want の あとには to が いるよ。want to be 〜。',
+ "I'm Japan from.":'from は 国の 名前の 前に 置くよ。from Japan。',
+ "I'm from japan.":'国の 名前は 大文字で はじめるよ。Japan。',
+ 'I from Japan.':"I'm（I am）の am が ぬけているよ。",
+ 'i like soccer.':'文の はじめと「わたし」の I は 大文字だよ。',
+ 'I like soccer':'文の 最後に ピリオド（.）を つけよう。',
+ 'I soccer like.':'英語は「だれが → どうする → 何を」の 順番。I like soccer.',
+ '最後には何もつけない':'英語の 文の 最後には ピリオド（.）を つけるよ。',
+ '単語の間は空けない':'単語と 単語の 間は 1文字分 あけるよ。',
+ '最初は小文字で書く':'文の 最初は 大文字で 書くよ。',
+ 'It was funs.':'fun に s は つけないよ。',
+ 'Was it fun':'それは たずねる 文の 形。楽しかったと 言うときは It was fun.',
+ 'It fun.':'was が ぬけているよ。It was fun.',
+ 'My favorite subject math.':'is が ぬけているよ。My favorite subject is 〜.',
+ 'I favorite subject is math.':'「わたしの」は My。I は「わたしは」。',
+ 'My subject favorite is math.':'favorite（好きな）は subject の 前に 置くよ。',
+ 'I to want join the tennis team.':'to は want の あとに 置くよ。I want to join 〜.',
+ 'I want join the tennis team.':'want の あとには to が いるよ。want to join 〜。',
+ 'I want to joining the tennis team.':'to の あとは 動詞の もとの 形（join）だよ。'
+}});
+function SXG(u,p,mine){
+ const T=u.t,A=String(p.a),M=String(mine),Q=String(p.q).replace(/<[^>]*>/g,'');
+ if(T==='アルファベット（小文字）'&&/^[A-Z]$/.test(M))return `「${M}」の 小文字は「${M.toLowerCase()}」だよ。形の にている 文字に 気をつけよう。`;
+ if(T==='文字と音・書き写し'){
+  if(/^[a-z]$/.test(M)){const w=(Q.match(/□([a-z]+)「([^」]+)」/)||[]);if(w[1])return `□に「${M}」を 入れると「${M}${w[1]}」に なって、「${w[2]}」には ならないよ。はじめの 音を よく 聞こう。`}
+  if(M.toLowerCase()===A&&M!==A)return 'はじめが 大文字に なっているよ。お手本は 小文字だよ。';
+  if(M.length<A.length)return '文字が 1つ 足りないよ。';
+  if([...M].sort().join('')===[...A].sort().join(''))return '文字の 順番が 入れかわっているよ。';
+  if(M.length===A.length){for(let i=0;i<A.length;i++)if(A[i]!==M[i])return `「${A[i]}」の ところが「${M[i]}」に なっているよ。にている 文字に 気をつけよう。`}
+ }
+ return '';
+}
+</script>
 <script>
 /* ===================== 設定 ===================== */
 const APP_ID = 'eigo';
@@ -997,7 +1073,7 @@ function answer(btn){
   }else{
     beep('ng');btn.classList.add('ng');B.miss++;B.lives--;m.classList.remove('atk');void m.offsetWidth;m.classList.add('atk');drawStatus();
     fb.className='fb bad show';
-    fb.innerHTML=`<b>おしい！ こたえは ${fmt(B.p.a)}</b><br>${fmt(B.p.x)}<button class="next" onclick="${B.lives<=0?'lose()':'nextQ()'}">${B.lives<=0?'けっかを見る':'つぎの もんだい ▶'}</button>`;
+    fb.innerHTML=`<b>おしい！ こたえは ${fmt(B.p.a)}</b>${whyBox(B,btn)}${fmt(B.p.x)}<button class="next" onclick="${B.lives<=0?'lose()':'nextQ()'}">${B.lives<=0?'けっかを見る':'つぎの もんだい ▶'}</button>`;
     fb.scrollIntoView({behavior:'smooth',block:'nearest'});
   }
 }
